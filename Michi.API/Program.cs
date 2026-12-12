@@ -1,8 +1,11 @@
 using Michi.API.Exceptions;
+using Michi.API.Routing;
 
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 using Scalar.AspNetCore;
+
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +15,17 @@ builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
+var postgresConnectionString =
+    builder.Configuration.GetConnectionString("Postgres")
+    ?? throw new InvalidOperationException(
+        "Brak konfiguracji ConnectionStrings:Postgres.");
+
+builder.Services.AddSingleton(
+    NpgsqlDataSource.Create(postgresConnectionString));
+
+builder.Services.AddHttpClient();
 var app = builder.Build();
+app.MapRouteEndpoints();
 
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
