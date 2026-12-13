@@ -28,3 +28,17 @@ README.md
 !.git/config
 !.git/packed-refs
 !.git/refs/heads/**
+# Airport source datasets and verification reports
+src/Airports/Data/Source/
+src/Airports/Data/Reports/
+
+# Local development scripts and migration previews
+setup-airports*.ps1
+airports-migration.sql
+airports-update.sql
+--vulnerable
+-Uri
+
+# Local IDE configuration
+.idea/
+**/.env.*

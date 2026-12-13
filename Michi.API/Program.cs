@@ -1,3 +1,5 @@
+﻿using Airports.Extensions;
+
 using Michi.API.Exceptions;
 
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -7,6 +9,7 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddAirports(builder.Configuration);
 builder.Services.AddHealthChecks();
 builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
@@ -35,6 +38,8 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions
 });
 
 app.MapHealthChecks("/health/ready");
+
+app.MapAirportEndpoints();
 
 app.Run();
 public partial class Program;

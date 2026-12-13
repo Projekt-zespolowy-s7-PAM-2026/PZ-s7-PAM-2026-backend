@@ -58,3 +58,23 @@ nunit-*.xml
 
 .idea/
 *.DotSettings.user
+
+# Airports - downloaded source datasets
+/src/Airports/Data/Source/
+/src/Airports/Data/Reports/
+
+# Airports - local development scripts
+/setup-airports*.ps1
+
+# Airports - temporary migration previews
+/airports-migration.sql
+/airports-update.sql
+
+# Accidental temporary files
+/--vulnerable
+/-Uri
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
