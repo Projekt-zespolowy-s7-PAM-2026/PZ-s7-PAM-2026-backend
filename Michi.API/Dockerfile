@@ -7,8 +7,12 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
+
 COPY ["Michi.API/Michi.API.csproj", "Michi.API/"]
+COPY ["src/Airports/Airports.csproj", "src/Airports/"]
+
 RUN dotnet restore "Michi.API/Michi.API.csproj"
+
 COPY . .
 WORKDIR "/src/Michi.API"
 RUN dotnet build "./Michi.API.csproj" -c $BUILD_CONFIGURATION -o /app/build

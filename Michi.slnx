@@ -1,5 +1,9 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Airports/Airports.csproj" />
+  </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Airports.Tests/Airports.Tests.csproj" />
     <Project Path="tests/Michi.API.IntegrationTests/Michi.API.IntegrationTests.csproj" />
     <Project Path="tests/Michi.API.UnitTests/Michi.API.UnitTests.csproj" />
   </Folder>

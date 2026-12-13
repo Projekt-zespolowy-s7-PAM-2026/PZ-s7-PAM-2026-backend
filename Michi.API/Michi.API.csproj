@@ -21,4 +21,8 @@
     </Content>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\src\Airports\Airports.csproj" />
+  </ItemGroup>
+
 </Project>
