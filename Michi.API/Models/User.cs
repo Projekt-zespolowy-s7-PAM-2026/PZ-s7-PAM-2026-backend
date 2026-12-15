@@ -16,11 +16,4 @@ namespace Michi.API.Models
         public ICollection<Comment> Comments { get; } = new List<Comment>();
         public ICollection<Like> Likes { get; } = new List<Like>();
     }
-
-    public enum AccountStatus
-    {
-        Active,
-        Blocked,
-        Deleted,
-    }
 }

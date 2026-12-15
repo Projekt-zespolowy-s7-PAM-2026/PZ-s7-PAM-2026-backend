@@ -19,22 +19,6 @@ namespace Michi.API.Data
         public DbSet<Photo> Photos { get; set; }
         public DbSet<Friendship> Friendships { get; set; }
 
-        protected override void OnModelCreating(ModelBuilder builder)
-        {
-            base.OnModelCreating(builder);
-            builder.HasPostgresExtension("postgis");
-
-            ConfigureUser(builder);
-            ConfigureTrip(builder);
-            ConfigurePlace(builder);
-            ConfigureTripStage(builder);
-            ConfigurePost(builder);
-            ConfigureComment(builder);
-            ConfigureLike(builder);
-            ConfigurePhoto(builder);
-            ConfigureFriendship(builder);
-        }
-
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
             TouchUpdatedAt();
@@ -50,25 +34,20 @@ namespace Michi.API.Data
             return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
 
-        private void TouchUpdatedAt()
+        protected override void OnModelCreating(ModelBuilder builder)
         {
-            var now = DateTime.UtcNow;
+            base.OnModelCreating(builder);
+            builder.HasPostgresExtension("postgis");
 
-            foreach (var entry in ChangeTracker.Entries().Where(e => e.State == EntityState.Modified))
-            {
-                switch (entry.Entity)
-                {
-                    case User user:
-                        user.UpdatedAt = now;
-                        break;
-                    case Trip trip:
-                        trip.UpdatedAt = now;
-                        break;
-                    case Post post:
-                        post.UpdatedAt = now;
-                        break;
-                }
-            }
+            ConfigureUser(builder);
+            ConfigureTrip(builder);
+            ConfigurePlace(builder);
+            ConfigureTripStage(builder);
+            ConfigurePost(builder);
+            ConfigureComment(builder);
+            ConfigureLike(builder);
+            ConfigurePhoto(builder);
+            ConfigureFriendship(builder);
         }
 
         private static void ConfigureUser(ModelBuilder builder)
@@ -89,9 +68,8 @@ namespace Michi.API.Data
         {
             builder.Entity<Trip>(entity =>
             {
-                entity.ToTable(
-                    "Trips",
-                    table => table.HasCheckConstraint("CK_Trips_ValidDates", "\"EndDate\" >= \"StartDate\"")
+                entity.ToTable("Trips", table =>
+                    table.HasCheckConstraint("CK_Trips_ValidDates", "\"EndDate\" >= \"StartDate\"")
                 );
                 entity.HasKey(trip => trip.Id);
                 entity.Property(trip => trip.Title).IsRequired().HasMaxLength(200);
@@ -114,8 +92,15 @@ namespace Michi.API.Data
                 entity.HasKey(place => place.Id);
                 entity.HasIndex(place => new { place.TripId, place.Position }).IsUnique();
                 entity.Property(place => place.Name).IsRequired().HasMaxLength(200);
-                entity.Property(place => place.CountryCode).IsRequired().HasMaxLength(2).IsFixedLength();
-                entity.Property(place => place.Location).IsRequired().HasColumnType("geometry(Point,4326)");
+                entity
+                    .Property(place => place.CountryCode)
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .IsFixedLength();
+                entity
+                    .Property(place => place.Location)
+                    .IsRequired()
+                    .HasColumnType("geometry(Point,4326)");
                 entity.HasIndex(place => place.Location).HasMethod("GIST");
 
                 entity
@@ -145,7 +130,7 @@ namespace Michi.API.Data
                 entity
                     .HasOne(stage => stage.StartPlace)
                     .WithMany()
-                    .HasForeignKey(s => s.StartPlaceId)
+                    .HasForeignKey(stage => stage.StartPlaceId)
                     .OnDelete(DeleteBehavior.Restrict);
 
                 entity
@@ -256,13 +241,20 @@ namespace Michi.API.Data
         {
             builder.Entity<Friendship>(entity =>
             {
-                entity.ToTable(
-                    "Friendships",
-                    table => table.HasCheckConstraint("CK_Friendships_NotSelf", "\"InviterId\" <> \"InviteeId\"")
+                entity.ToTable("Friendships", table =>
+                    table.HasCheckConstraint(
+                        "CK_Friendships_NotSelf",
+                        "\"InviterId\" <> \"InviteeId\""
+                    )
                 );
                 entity.HasKey(friendship => friendship.Id);
-                entity.HasIndex(friendship => new { friendship.InviterId, friendship.InviteeId }).IsUnique();
-                entity.Property(friendship => friendship.Status).HasConversion<string>().HasMaxLength(16);
+                entity
+                    .HasIndex(friendship => new { friendship.InviterId, friendship.InviteeId })
+                    .IsUnique();
+                entity
+                    .Property(friendship => friendship.Status)
+                    .HasConversion<string>()
+                    .HasMaxLength(16);
 
                 entity
                     .HasOne(friendship => friendship.Inviter)
@@ -276,6 +268,29 @@ namespace Michi.API.Data
                     .HasForeignKey(friendship => friendship.InviteeId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
+        }
+
+        private void TouchUpdatedAt()
+        {
+            var now = DateTime.UtcNow;
+
+            foreach (
+                var entry in ChangeTracker.Entries().Where(e => e.State == EntityState.Modified)
+            )
+            {
+                switch (entry.Entity)
+                {
+                    case User user:
+                        user.UpdatedAt = now;
+                        break;
+                    case Trip trip:
+                        trip.UpdatedAt = now;
+                        break;
+                    case Post post:
+                        post.UpdatedAt = now;
+                        break;
+                }
+            }
         }
     }
 }

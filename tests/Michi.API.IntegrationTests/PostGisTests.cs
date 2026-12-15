@@ -1,9 +1,7 @@
 ﻿using Michi.API.Data;
 using Michi.API.Models;
-
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-
 using NetTopologySuite;
 using NetTopologySuite.Geometries;
 
@@ -55,13 +53,11 @@ public sealed class PostGisTests(MichiWebApplicationFactory factory)
             ),
             CountryCode = "PL",
         };
-        var route = GeometryFactory.CreateLineString(
-            [
-                new Coordinate(16.16264164930966, 51.21191214526074),
-                new Coordinate(16.16550000000000, 51.20880000000000),
-                new Coordinate(16.168747286354538, 51.20569997819296),
-            ]
-        );
+        var route = GeometryFactory.CreateLineString([
+            new Coordinate(16.16264164930966, 51.21191214526074),
+            new Coordinate(16.16550000000000, 51.20880000000000),
+            new Coordinate(16.168747286354538, 51.20569997819296),
+        ]);
         var stage = new TripStage
         {
             Trip = trip,
