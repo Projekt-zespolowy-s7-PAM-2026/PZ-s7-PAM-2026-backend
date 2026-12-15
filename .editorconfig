@@ -3,6 +3,8 @@
 # All files
 [*]
 indent_style = space
+end_of_line = lf
+charset = utf-8
 
 # Xml files
 [*.xml]
@@ -21,15 +23,13 @@ indent_size = 2
 
 # C# files
 [*.cs]
-
 #### Core EditorConfig Options ####
-
 # Indentation and spacing
 indent_size = 4
 tab_width = 4
 
 # New line preferences
-insert_final_newline = false
+insert_final_newline = true
 
 #### .NET Coding Conventions ####
 [*.{cs,vb}]
@@ -387,3 +387,30 @@ dotnet_naming_style.s_camelcase.required_suffix =
 dotnet_naming_style.s_camelcase.word_separator =
 dotnet_naming_style.s_camelcase.capitalization = camel_case
 
+#### StyleCop: wyłączone reguły konfliktujące z CSharpier / konwencjami projektu ####
+[*.cs]
+
+# Układ i formatowanie (odpowiada CSharpier)
+dotnet_diagnostic.SA1000.severity = none
+dotnet_diagnostic.SA1009.severity = none
+dotnet_diagnostic.SA1111.severity = none
+dotnet_diagnostic.SA1118.severity = none
+dotnet_diagnostic.SA1500.severity = none
+dotnet_diagnostic.SA1501.severity = none
+dotnet_diagnostic.SA1502.severity = none
+dotnet_diagnostic.SA1516.severity = none
+
+# Konwencje projektu
+dotnet_diagnostic.SA1101.severity = none
+dotnet_diagnostic.SA1309.severity = none
+dotnet_diagnostic.SA1200.severity = none
+dotnet_diagnostic.SA1633.severity = none
+dotnet_diagnostic.SA1413.severity = none
+
+# Dokumentacja XML
+dotnet_diagnostic.SA1600.severity = none
+dotnet_diagnostic.SA1601.severity = none
+dotnet_diagnostic.SA1602.severity = none
+dotnet_diagnostic.SA1623.severity = none
+dotnet_diagnostic.SA1629.severity = none
+dotnet_diagnostic.SA0001.severity = none

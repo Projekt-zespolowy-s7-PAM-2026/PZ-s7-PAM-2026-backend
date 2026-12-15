@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-
 using Testcontainers.PostgreSql;
 
 namespace Michi.API.IntegrationTests;
@@ -18,14 +17,14 @@ public sealed class MichiWebApplicationFactory : WebApplicationFactory<Program>,
         await _dbContainer.StartAsync();
     }
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        builder.UseEnvironment("Development");
-    }
-
     public new async Task DisposeAsync()
     {
         await _dbContainer.DisposeAsync();
         await base.DisposeAsync();
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Development");
     }
 }

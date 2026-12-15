@@ -1,0 +1,16 @@
+{
+   "$schema": "https://alirezanet.github.io/Husky.Net/schema.json",
+   "tasks": [
+     {
+       "name": "CSharpier check",
+       "command": "dotnet",
+       "args": ["csharpier", "check", "${staged}"],
+       "include": ["**/*.cs"]
+     },
+     {
+       "name": "Build z analizatorami",
+       "command": "dotnet",
+       "args": ["build", "--no-restore", "-warnaserror"]
+     }
+   ]
+}

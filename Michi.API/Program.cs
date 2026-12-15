@@ -1,7 +1,5 @@
 using Michi.API.Exceptions;
-
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,12 +27,10 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.MapHealthChecks("/health/live", new HealthCheckOptions
-{
-    Predicate = _ => false,
-});
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 
 app.MapHealthChecks("/health/ready");
 
 app.Run();
+
 public partial class Program;
