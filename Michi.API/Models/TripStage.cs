@@ -1,4 +1,5 @@
 ﻿using NetTopologySuite.Geometries;
+
 namespace Michi.API.Models
 {
     public sealed class TripStage
@@ -16,12 +17,5 @@ namespace Michi.API.Models
         public Place StartPlace { get; set; } = null!;
         public Place DestinationPlace { get; set; } = null!;
         public ICollection<Photo> Photos { get; } = new List<Photo>();
-    }
-
-    public enum TransportType
-    {
-        Car,
-        Plane,
-        Train,
     }
 }

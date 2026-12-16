@@ -15,11 +15,8 @@ using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString =
-    builder.Configuration.GetConnectionString("Default")
-    ?? throw new InvalidOperationException(
-        "ConnectionStrings:Default' is not configured."
-    );
+var connectionString = builder.Configuration.GetConnectionString("Default")
+    ?? throw new InvalidOperationException("ConnectionStrings:Default' is not configured.");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString, o => o.UseNetTopologySuite())
@@ -55,11 +52,9 @@ builder
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
-var jwtOptions =
-    builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
+var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
     ?? throw new InvalidOperationException("The 'Jwt' configuration section is not configured.");
-var clientOptions =
-    builder.Configuration.GetSection(ClientOptions.SectionName).Get<ClientOptions>()
+var clientOptions = builder.Configuration.GetSection(ClientOptions.SectionName).Get<ClientOptions>()
     ?? throw new InvalidOperationException("The 'Client' configuration section is not configured.");
 
 builder
@@ -115,7 +110,9 @@ builder
                         StringComparison.Ordinal
                     )
                 )
+                {
                     context.Fail("Session is no longer valid.");
+                }
             },
         };
     });
@@ -123,13 +120,10 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(
-        "ClientAppPolicy",
-        policy =>
-        {
-            policy.WithOrigins(clientOptions.BaseUrl).AllowAnyHeader().AllowAnyMethod();
-        }
-    );
+    options.AddPolicy("ClientAppPolicy", policy =>
+    {
+        policy.WithOrigins(clientOptions.BaseUrl).AllowAnyHeader().AllowAnyMethod();
+    });
 });
 
 builder.Services.AddControllers();
@@ -137,9 +131,6 @@ builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-
-// builder.Services.AddScoped<IAuthService, AuthService>();
-// builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 
 builder.Services.AddOpenApi(options =>
 {
@@ -149,7 +140,8 @@ builder.Services.AddOpenApi(options =>
             document.Info = new OpenApiInfo { Title = "Michi API", Version = "v1" };
 
             document.Components ??= new OpenApiComponents();
-            document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+            document.Components.SecuritySchemes ??=
+                new Dictionary<string, IOpenApiSecurityScheme>();
             document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
             {
                 Type = SecuritySchemeType.Http,
@@ -170,9 +162,7 @@ builder.Services.AddOpenApi(options =>
     );
 });
 
-builder
-    .Services.AddHealthChecks()
-    .AddDbContextCheck<AppDbContext>("database", tags: ["ready"]);
+builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database", tags: ["ready"]);
 
 var app = builder.Build();
 

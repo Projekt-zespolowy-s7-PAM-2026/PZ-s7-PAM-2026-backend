@@ -18,11 +18,4 @@
         public ICollection<Post> Posts { get; } = new List<Post>();
         public ICollection<Photo> Photos { get; } = new List<Photo>();
     }
-
-    public enum Visibility
-    {
-        Private,
-        Friends,
-        Public,
-    }
 }

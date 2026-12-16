@@ -12,11 +12,4 @@
         public User Inviter { get; set; } = null!;
         public User Invitee { get; set; } = null!;
     }
-    public enum FriendshipStatus
-    {
-        Pending,
-        Accepted,
-        Rejected,
-        Blocked,
-    }
 }

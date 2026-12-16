@@ -77,10 +77,52 @@ Po pierwszym uruchomieniu kontenerów wejdź na `http://localhost:9001`, zaloguj
   ```bash
   docker exec -it michi-db psql -U michi -d michi_db -c "SELECT PostGIS_Full_Version();"
   ```
+## Jakość kodu i formatowanie
 
+Projekt używa automatycznej kontroli formatowania i analizy statycznej:
+
+- **[CSharpier](https://csharpier.com/)**: automatyczne formatowanie kodu C#.
+- **StyleCop.Analyzers** i **Roslynator.Analyzers**: analizatory kodu uruchamiane podczas budowania.
+- **[Husky.NET](https://alirezanet.github.io/Husky.Net/)**: hook `pre-commit`, który przed każdym commitem sprawdza formatowanie.
+
+### Konfiguracja po sklonowaniu repozytorium
+
+Narzędzia lokalne (CSharpier, Husky) są zapisane w `.config/dotnet-tools.json`. Po sklonowaniu repo uruchom:
+
+```bash
+dotnet tool restore
+dotnet husky install
+```
+
+### Najczęstsze komendy
+
+- **Sformatowanie całego kodu:**
+  ```bash
+  dotnet csharpier format .
+  ```
+- **Sprawdzenie formatowania bez zmian w plikach (tak samo robi CI):**
+  ```bash
+  dotnet csharpier check .
+  ```
+- **Build z analizatorami (pełny, bez cache):**
+  ```bash
+  dotnet build --no-incremental
+  ```
+
+### Hook `pre-commit`
+
+Przed każdym commitem Husky uruchamia `csharpier check` na zmienionych plikach `.cs`. Jeśli kod jest źle sformatowany, commit zostanie zablokowany. Należy wtedy uruchomić `dotnet csharpier format .`, dodać pliki ponownie (`git add`) i powtórzyć commit.
+
+### Reguły analizatorów
+
+Reguły StyleCop (m.in. te konfliktujące z CSharpier) są dostrojone w `.editorconfig`. Na CI ostrzeżenia kompilatora są traktowane jako błędy (`TreatWarningsAsErrors`), więc przed pushem warto sprawdzić, czy `dotnet build` kończy się bez warningów.
 ## Struktura plików konfiguracyjnych
 
 - `docker-compose.dev.yml` — definicja usług deweloperskich (PostgreSQL + PostGIS, RustFS, Mailpit) oraz wolumenów (`db-data`, `s3-data`)
 - `.env.example` — szablon zmiennych środowiskowych wymaganych do uruchomienia projektu
-- `.editorconfig` — spójne zasady formatowania kodu dla całego zespołu
+- `.editorconfig` — spójne zasady formatowania kodu oraz konfiguracja reguł analizatorów (StyleCop) dla całego zespołu
 - `.gitignore` / `.dockerignore` — wykluczenia plików lokalnych, sekretów (`.env`) oraz katalogów IDE (`.idea/`)
+- `.config/dotnet-tools.json`: manifest narzędzi lokalnych (CSharpier, Husky.NET)
+- `.husky/`: hooki Git i konfiguracja zadań (`task-runner.json`)
+- `Directory.Build.props`: wspólna konfiguracja analizatorów (StyleCop, Roslynator) dla wszystkich projektów
+- `.gitattributes`: ujednolicenie końców linii (LF) w całym repozytorium
