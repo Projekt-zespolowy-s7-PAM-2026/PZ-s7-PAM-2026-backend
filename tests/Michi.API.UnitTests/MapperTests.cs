@@ -13,10 +13,13 @@ public sealed class MapperTests
     [Fact]
     public void PlaceMapperMapsPointAsLongitudeLatitude()
     {
-        var place = CreateLegnicaTrip().Places.First();
+        var trip = CreateLegnicaTrip();
+        var place = trip.Places.First();
 
         var result = place.ToDto();
 
+        Assert.Equal(place.Id, result.Id);
+        Assert.Equal(trip.Id, result.TripId);
         Assert.Equal("Point", result.Location.Type);
         Assert.Equal(16.16264164930966, result.Location.Coordinates[0]);
         Assert.Equal(51.21191214526074, result.Location.Coordinates[1]);
@@ -42,7 +45,7 @@ public sealed class MapperTests
     }
 
     [Fact]
-    public void TripStageMapperWithoutGeometryNull()
+    public void TripStageMapperWithoutGeometryMapsToNull()
     {
         var stage = CreateLegnicaTrip().Stages.Single();
         stage.Geometry = null;
@@ -59,6 +62,7 @@ public sealed class MapperTests
 
         var result = trip.ToDto();
 
+        Assert.Equal(trip.Id, result.Id);
         Assert.Equal("Wypadzik do Legnicy", result.Title);
         Assert.Null(result.Description);
         Assert.Equal(new DateOnly(2026, 12, 10), result.StartDate);
@@ -66,11 +70,14 @@ public sealed class MapperTests
         Assert.Equal(Visibility.Private, result.Visibility);
 
         Assert.Equal(2, result.Places.Count);
+        Assert.Equal(trip.Places.First().Id, result.Places[0].Id);
         Assert.Equal("Stadion MKS Miedź Legnica im. Orła Białego", result.Places[1].Name);
         Assert.Equal(16.168747286354538, result.Places[1].Location.Coordinates[0]);
         Assert.Equal(51.20569997819296, result.Places[1].Location.Coordinates[1]);
 
         Assert.Single(result.Stages);
+        Assert.Equal(trip.Stages.Single().StartPlaceId, result.Stages[0].StartPlaceId);
+        Assert.Equal(trip.Stages.Single().DestinationPlaceId, result.Stages[0].DestinationPlaceId);
         Assert.Equal(3, result.Stages[0].Geometry!.Coordinates.Length);
     }
 
@@ -79,7 +86,7 @@ public sealed class MapperTests
     {
         var trip = new Trip
         {
-            Id = 2,
+            Id = Guid.CreateVersion7(),
             Title = "Pusty wyjazd",
             StartDate = new DateOnly(2026, 12, 15),
             EndDate = new DateOnly(2026, 12, 16),
@@ -93,17 +100,21 @@ public sealed class MapperTests
 
     private static Trip CreateLegnicaTrip()
     {
+        var tripId = Guid.CreateVersion7();
+        var startId = Guid.CreateVersion7();
+        var destinationId = Guid.CreateVersion7();
+
         var trip = new Trip
         {
-            Id = 1,
+            Id = tripId,
             Title = "Wypadzik do Legnicy",
             StartDate = new DateOnly(2026, 12, 10),
             EndDate = new DateOnly(2026, 12, 12),
         };
         var start = new Place
         {
-            Id = 1,
-            TripId = 1,
+            Id = startId,
+            TripId = tripId,
             Position = 1,
             Name = "Zamek Piastowski w Legnicy",
             Location = GeometryFactory.CreatePoint(
@@ -113,8 +124,8 @@ public sealed class MapperTests
         };
         var destination = new Place
         {
-            Id = 2,
-            TripId = 1,
+            Id = destinationId,
+            TripId = tripId,
             Position = 2,
             Name = "Stadion MKS Miedź Legnica im. Orła Białego",
             Location = GeometryFactory.CreatePoint(
@@ -124,11 +135,11 @@ public sealed class MapperTests
         };
         var stage = new TripStage
         {
-            Id = 1,
-            TripId = 1,
+            Id = Guid.CreateVersion7(),
+            TripId = tripId,
             Order = 1,
-            StartPlaceId = 1,
-            DestinationPlaceId = 2,
+            StartPlaceId = startId,
+            DestinationPlaceId = destinationId,
             Transport = TransportType.Car,
             DistanceKm = 1.1,
             Geometry = GeometryFactory.CreateLineString([
