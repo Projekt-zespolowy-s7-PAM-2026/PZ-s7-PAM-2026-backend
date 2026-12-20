@@ -23,7 +23,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 );
 
 builder
-    .Services.AddIdentity<User, IdentityRole<int>>(options =>
+    .Services.AddIdentity<User, IdentityRole<Guid>>(options =>
     {
         options.User.RequireUniqueEmail = true;
 
@@ -84,11 +84,8 @@ builder
                     ?.Value;
                 var tokenSecurityStamp = context.Principal?.FindFirst("security_stamp")?.Value;
                 if (
-                    !int.TryParse(
-                        userId,
-                        System.Globalization.CultureInfo.InvariantCulture,
-                        out var parsedUserId
-                    ) || string.IsNullOrEmpty(tokenSecurityStamp)
+                    !Guid.TryParse(userId, out var parsedUserId)
+                    || string.IsNullOrEmpty(tokenSecurityStamp)
                 )
                 {
                     context.Fail("Invalid token.");
@@ -98,9 +95,7 @@ builder
                 var userManager = context.HttpContext.RequestServices.GetRequiredService<
                     UserManager<User>
                 >();
-                var user = await userManager.FindByIdAsync(
-                    parsedUserId.ToString(System.Globalization.CultureInfo.InvariantCulture)
-                );
+                var user = await userManager.FindByIdAsync(parsedUserId.ToString());
                 if (
                     user is null
                     || user.Status != AccountStatus.Active
